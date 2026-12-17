@@ -143,7 +143,7 @@ class BleService : Service() {
         }
         gatt = null
         panicChar = null; ssidChar = null; passChar = null
-        AppState.setConnection("Protection is off")
+        AppState.showConnection("Protection is off")
     }
 
     // ------------------------------------------------------------------ scanning
@@ -163,12 +163,12 @@ class BleService : Service() {
     private fun startScan() {
         if (!isRunning || gatt != null || scanning) return
         if (!hasBlePermissions()) {
-            AppState.setConnection("Bluetooth permission missing")
+            AppState.showConnection("Bluetooth permission missing")
             return
         }
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null || !adapter.isEnabled) {
-            AppState.setConnection("Bluetooth is off - turn it on")
+            AppState.showConnection("Bluetooth is off - turn it on")
             retryScanLater(5000)
             return
         }
@@ -185,7 +185,7 @@ class BleService : Service() {
         try {
             scanner.startScan(filters, settings, scanCallback)
             scanning = true
-            AppState.setConnection("Searching for $DEVICE_NAME...")
+            AppState.showConnection("Searching for $DEVICE_NAME...")
         } catch (e: Exception) {
             AppState.event("Scan error: ${e.message}")
             retryScanLater(5000)
@@ -221,7 +221,7 @@ class BleService : Service() {
     }
 
     private fun connect(device: BluetoothDevice) {
-        AppState.setConnection("Connecting to ${device.name ?: DEVICE_NAME}...")
+        AppState.showConnection("Connecting to ${device.name ?: DEVICE_NAME}...")
         gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
     }
 
@@ -253,7 +253,7 @@ class BleService : Service() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             handler.post {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
-                    AppState.setConnection("Connected - setting up...")
+                    AppState.showConnection("Connected - setting up...")
                     handler.postDelayed({ if (gatt === g) g.discoverServices() }, 600)
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     try { g.close() } catch (_: Exception) {}
@@ -264,7 +264,7 @@ class BleService : Service() {
                         opBusy = false
                     }
                     if (isRunning) {
-                        AppState.setConnection("Band disconnected - searching again...")
+                        AppState.showConnection("Band disconnected - searching again...")
                         retryScanLater(2000)
                     }
                 }
@@ -303,7 +303,7 @@ class BleService : Service() {
                 }
                 enqueue { g.readCharacteristic(panic) }
 
-                AppState.setConnection("Connected to $DEVICE_NAME - protected")
+                AppState.showConnection("Connected to $DEVICE_NAME - protected")
                 AppState.event("Band connected")
                 pushCredentials() // in case an emergency is already running
             }
