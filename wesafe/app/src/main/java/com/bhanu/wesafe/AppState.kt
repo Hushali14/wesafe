@@ -21,7 +21,7 @@ object AppState {
         main.post { listener?.invoke() }
     }
 
-    fun setConnection(text: String) {
+    fun showConnection(text: String) {
         connection = text
         changed()
     }
