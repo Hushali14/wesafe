@@ -28,6 +28,9 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Make gradlew executable (files committed from Windows lose this flag)
+        run: chmod +x gradlew
+
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
 
