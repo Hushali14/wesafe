@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         btnToggle.setOnClickListener {
             if (BleService.isRunning) {
                 BleService.stop(this)
-                AppState.setConnection("Protection is off")
+                AppState.showConnection("Protection is off")
             } else if (saveSettings()) {
                 requestPermissionsThenStart()
             }
@@ -155,13 +155,13 @@ class MainActivity : Activity() {
         } else {
             val names = critical.joinToString { it.substringAfterLast('.') }
             Toast.makeText(this, "Permission needed: $names", Toast.LENGTH_LONG).show()
-            AppState.setConnection("Permissions missing - protection is off")
+            AppState.showConnection("Permissions missing - protection is off")
         }
     }
 
     private fun startProtection() {
         BleService.start(this)
-        AppState.setConnection("Starting...")
+        AppState.showConnection("Starting...")
         render()
     }
 
